@@ -12,7 +12,7 @@ struct avl_hook : tree_node_interface
     avl_hook* links[3];
     
     int balance;
-
+    
     constexpr void as_sentinel() 
     { 
         // Sentinel nodes have a balance of -1

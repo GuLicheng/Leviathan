@@ -180,7 +180,8 @@ consteval std::meta::info member_number(std::meta::info type, size_t N)
  */
 consteval std::meta::info member_named(std::meta::info type, const char* name)
 {
-    auto members = members_of(type, std::meta::access_context::unchecked());
+    // auto members = members_of(type, std::meta::access_context::unchecked());
+    auto members = members_of(remove_cvref(type), std::meta::access_context::unchecked());
     auto same_as_name = [=](auto member) { return has_identifier(member) && identifier_of(member) == name; };
     return *std::ranges::find_if(members, same_as_name);
 }

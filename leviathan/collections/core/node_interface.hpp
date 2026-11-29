@@ -25,7 +25,7 @@ struct node_interface
     template <typename Node>
     constexpr auto& next(this Node& self)
     {
-        return self.links[0];
+        return self.[:refl::member_named(^^Node, "links"):][0];
     }
 
     template <typename Node>
@@ -38,7 +38,7 @@ struct node_interface
     template <typename Node>
     constexpr auto& prev(this Node& self)
     {
-        return self.links[1];
+        return self.[:refl::member_named(^^Node, "links"):][1];
     }
 
     template <typename Node>
@@ -51,7 +51,7 @@ struct node_interface
     template <typename Node>
     constexpr auto& parent(this Node& self)
     {
-        return self.links[2];
+        return self.[:refl::member_named(^^Node, "links"):][2];
     }
 
     template <typename Node>
@@ -63,7 +63,7 @@ struct node_interface
     template <typename Node>
     constexpr auto& lchild(this Node& self)
     {
-        return self.links[0];
+        return self.[:refl::member_named(^^Node, "links"):][0];
     }
 
     template <typename Node>
@@ -75,7 +75,7 @@ struct node_interface
     template <typename Node>
     constexpr auto& rchild(this Node& self)
     {
-        return self.links[1];
+        return self.[:refl::member_named(^^Node, "links"):][1];
     }
 
     template <typename Node>
@@ -87,7 +87,7 @@ struct node_interface
     template <typename Node>
     constexpr auto& child(this Node& self)
     {
-        return self.links[0];
+        return self.[:refl::member_named(^^Node, "links"):][0];
     }
 
     template <typename Node>
@@ -99,7 +99,7 @@ struct node_interface
     template <typename Node>
     constexpr auto& sibling(this Node& self)
     {
-        return self.links[1];
+        return self.[:refl::member_named(^^Node, "links"):][1];
     }
 
     template <typename Node>
@@ -111,13 +111,13 @@ struct node_interface
     template <typename Node>
     constexpr void reset(this Node& self)
     {
-        std::ranges::fill(self.links, nullptr);
+        std::ranges::fill(self.[:refl::member_named(^^Node, "links"):], nullptr);
     }
 
     template <typename Node>
     constexpr void reset(this Node& self, std::type_identity_t<Node>* value)
     {
-        std::ranges::fill(self.links, value);
+        std::ranges::fill(self.[:refl::member_named(^^Node, "links"):], value);
     }
 };
 

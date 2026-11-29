@@ -1,6 +1,5 @@
-cmake_minimum_required(VERSION 3.10)
-
-project(leviathan)
+cmake_minimum_required(VERSION 3.20)
+project(leviathan LANGUAGES CXX)
 
 set(PROJECT_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -17,86 +16,59 @@ set(CMAKE_CXX_FLAGS_RELEASE " -O3 -freflection -Wno-unused -fcontracts")
 include_directories(${PROJECT_ROOT_PATH})
 
 # Some third party libraries which are head-only
-include_directories(${PROJECT_ROOT_PATH}/third_part/Catch2)
-add_subdirectory(third_part/Catch2)
 
 add_executable(main main.cpp)
 target_link_libraries(main PRIVATE "-lstdc++exp")
 
-add_executable(ccb scripts/ccb.cpp)
-set_target_properties(ccb PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_ROOT_PATH}/bin")
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Root CMakeLists.txt over
-
-
-# if(LEVIATHAN_BUILD_BENCHMARK STREQUAL "ON")
-#     message(STATUS "Build benchmark")
-#     add_subdirectory(benchmark)
-# endif()
-
-set(LEVIATHAN_BUILD_NOM ON)
-if(LEVIATHAN_BUILD_NOM STREQUAL "ON")
-    message(STATUS "Build winnow")
-    add_subdirectory(${PROJECT_ROOT_PATH}/experimental/winnow)
+option(BUILD_TESTING "Build tests" ON)
+if(BUILD_TESTING)
+    enable_testing()
 endif()
 
-# set(LEVIATHAN_BUILD_LOGGING ON)
-# if(LEVIATHAN_BUILD_LOGGING STREQUAL "ON")
-#     message(STATUS "Build logging")
-#     add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/logging)
-# endif()
+# 引入本地 Catch2 v3 源码
+include_directories(${PROJECT_ROOT_PATH}/third_part/Catch2)
+add_subdirectory(third_part/Catch2 EXCLUDE_FROM_ALL)
 
-set(LEVIATHAN_BUILD_CONFIG_PARSER ON)
-if (LEVIATHAN_BUILD_CONFIG_PARSER STREQUAL "ON")
-    message(STATUS "Build config parsers")
-    add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/config_parser)
-endif()
+function(scan_test_dir dir_path)
+    if(NOT BUILD_TESTING)
+        message(STATUS "[scan_test_dir] BUILD_TESTING=OFF skip: ${dir_path}")
+        return()
+    endif()
 
-set(LEVIATHAN_BUILD_MATH ON)
-if (LEVIATHAN_BUILD_MATH STREQUAL "ON")
-    message(STATUS "Build math")
-    add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/math)
-endif()
+    set(options RECURSE)
+    set(oneValueArgs "")
+    set(multiValueArgs "")
+    cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
-# set(LEVIATHAN_BUILD_ALGORITHM ON)
-# if (LEVIATHAN_BUILD_ALGORITHM STREQUAL "ON")
-#     message(STATUS "Build algorithm")
-#     add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/algorithm)
-# endif()
+    set(abs_dir "${CMAKE_CURRENT_SOURCE_DIR}/${dir_path}")
+    if(NOT EXISTS "${abs_dir}")
+        message(WARNING "[scan_test_dir] directory not exists: ${abs_dir}")
+        return()
+    endif()
 
-# set(LEVIATHAN_BUILD_ALGORITHM ON)
-# if (LEVIATHAN_BUILD_ALGORITHM STREQUAL "ON")
-#     message(STATUS "Build string")
-#     add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/string)
-# endif()
+    if(ARG_RECURSE)
+        file(GLOB_RECURSE test_srcs CONFIGURE_DEPENDS "${abs_dir}/*_test.cpp")
+    else()
+        file(GLOB test_srcs CONFIGURE_DEPENDS "${abs_dir}/*_test.cpp")
+    endif()
 
-# set(LEVIATHAN_BUILD_ALGORITHM ON)
-# if (LEVIATHAN_BUILD_ALGORITHM STREQUAL "ON")
-#     message(STATUS "Build utilis")
-#     add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/utils)
-# endif()
+    list(LENGTH test_srcs cnt)
+    message(STATUS "[scan_test_dir] scan ${abs_dir}, RECURSE=${ARG_RECURSE}, found ${cnt} test files")
+    
+    foreach(src IN LISTS test_srcs)
+        get_filename_component(test_name "${src}" NAME_WE)
+        add_executable(${test_name} ${src})
+        target_link_libraries(${test_name} PRIVATE Catch2::Catch2WithMain)
+        add_test(NAME ${test_name} COMMAND ${test_name})
+        message(STATUS "    -> test: ${test_name} target: ${test_name}")
+    endforeach()
+endfunction()
 
-# set(LEVIATHAN_BUILD_META ON)
-# if (LEVIATHAN_BUILD_META STREQUAL "ON")
-#     message(STATUS "Build meta")
-#     add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/meta)
-# endif()
 
-set(LEVIATHAN_BUILD_COLLECTIONS ON)
-if (LEVIATHAN_BUILD_COLLECTIONS STREQUAL "ON")
-    message(STATUS "Build collections")
-    add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/collections)
-endif()
-
-# set(LEVIATHAN_BUILD_ANNOTATIONS ON)
-# if (LEVIATHAN_BUILD_ANNOTATIONS STREQUAL "ON")
-#     message(STATUS "Build annotations")
-#     add_subdirectory(${PROJECT_ROOT_PATH}/leviathan/annotations)
-# endif()
-
-# set(LEVIATHAN_BUILD_ROOT ON)
-# if (LEVIATHAN_BUILD_ROOT STREQUAL "ON")
-#     message(STATUS "Build root")
-#     add_subdirectory(${PROJECT_ROOT_PATH}/leviathan)
-# endif()
-
+# ========= 在这里注册测试目录 =========
+scan_test_dir(leviathan/collections RECURSE)
+scan_test_dir(leviathan/config_parser RECURSE)
+# scan_test_dir(utils)
+# scan_test_dir(avl RECURSE)
