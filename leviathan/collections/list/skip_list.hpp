@@ -17,14 +17,14 @@ namespace cpp::collections
 /**
  * @brief A skiplist implementation.
  * 
- * @param KeyOfValue Extractor extract key from value. identity<T> for set and select1st<K, V> for map.
- * @param Compare
- * @param Allocator
- * @param UniqueKey True for set/map and False for multiset/multimap.
- * @param RandomEngine Random generator to generate random numbers.
- * @param SeedGenerator Seed generator for random engine.
- * @param MaxLevel Max level of node.
- * @param Ratio Reciprocal of probability.
+ * @tparam KeyOfValue Extractor extract key from value. identity<T> for set and select1st<K, V> for map.
+ * @tparam Compare
+ * @tparam Allocator
+ * @tparam UniqueKey True for set/map and False for multiset/multimap.
+ * @tparam RandomEngine Random generator to generate random numbers.
+ * @tparam SeedGenerator Seed generator for random engine.
+ * @tparam MaxLevel Max level of node.
+ * @tparam Ratio Reciprocal of probability.
 */
 template <typename KeyOfValue, 
     typename Compare, 

@@ -70,5 +70,4 @@ endfunction()
 # ========= 在这里注册测试目录 =========
 scan_test_dir(leviathan/collections RECURSE)
 scan_test_dir(leviathan/config_parser RECURSE)
-# scan_test_dir(utils)
-# scan_test_dir(avl RECURSE)
+scan_test_dir(leviathan)

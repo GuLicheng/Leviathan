@@ -11,7 +11,7 @@ namespace cpp::collections
 
 template <typename T,  
     typename Container = std::vector<T>, 
-    typename Compare = std::less<typename Container::value_type>, 
+    typename Compare = std::less<>, 
     typename HeapFunction = cpp::algorithm::nd_heap_fn<4>>
 class priority_queue
 {

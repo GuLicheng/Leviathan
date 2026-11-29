@@ -9,7 +9,12 @@ struct red_black_hook : tree_node_interface
 {
     // The header node of the red‑black tree is marked as a 
     // sentinel for distinction
-    enum class red_black_color { red, black, sentinel };
+    enum class red_black_color 
+    { 
+        red, 
+        black, 
+        sentinel,
+    };
 
     red_black_hook* links[3];
 
@@ -90,7 +95,6 @@ struct red_black_hook : tree_node_interface
             }
         }
 
-        // maintain the root color
         root->color = red_black_color::black;
         // header.color = red_black_color::sentinel;
     }

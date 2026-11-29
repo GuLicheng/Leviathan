@@ -320,6 +320,26 @@ struct hash_key_equal : public Hasher, public KeyEqual
 template <typename T> 
 struct cache_hash_code : std::true_type { };
 
+enum class entry_state : char
+{
+    uninitialized,
+    deleted,
+    active,
+};
+
+template <bool CacheHashCode = false>
+struct entry
+{
+    entry_state state;
+};
+
+template <>
+struct entry<true> : entry<false>
+{
+    std::size_t hash_code;
+    entry_state state;
+};
+
 // https://en.cppreference.com/w/cpp/ranges/to
 template <typename R, typename T>
 concept container_compatible_range = 

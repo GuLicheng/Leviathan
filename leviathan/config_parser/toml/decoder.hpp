@@ -144,6 +144,8 @@ struct toml_string_decoder
                 ctx.advance(1);
             }
         }
+
+        return result;
     }
 
     static string decode_multiline_literal_string(Context& ctx)
@@ -792,7 +794,7 @@ struct toml_decoder
             decode_comment_and_newline(ctx);
 
             auto [keys, v] = decode_keyval(ctx);
-            std_table_insert_key_value_pair(cpp::ranges::concat(keys), std::move(v), &t);
+            std_table_insert_key_value_pair(std::views::concat(keys), std::move(v), &t);
             decode_comment_and_newline(ctx);
 
             if (ctx.match(',', true))
