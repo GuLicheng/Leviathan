@@ -98,7 +98,7 @@ private:
     
     inline static std::uniform_int_distribution<size_t> distribution{ lower, upper - 1 };
 
-    constexpr static size_t random_priority()
+    static constexpr size_t random_priority()
     {
         return distribution(engine);
     }
