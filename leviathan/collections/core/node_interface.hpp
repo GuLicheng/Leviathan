@@ -196,9 +196,9 @@ struct list_node_interface : node_interface
  * - links[2] represents the right child node
  * 
  * The tree must contains header where:
- * - parent point to the root
- * - lchild point to the leftmost
- * - rchild point to the rightmost
+ * - parent point to the root(null if empty)
+ * - lchild point to the leftmost(self is empty)
+ * - rchild point to the rightmost(self is empty)
  * 
  * For leftmost node where:
  * - lchild point to the header
