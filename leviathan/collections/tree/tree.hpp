@@ -702,7 +702,7 @@ protected:
              : std::make_pair(x, false);
     }
 
-    template<typename Arg>
+    template <typename Arg>
     iterator insert_value(node_base* x, node_base* p, Arg&& arg)
     {
         bool insert_left = (x != 0 || p == &m_header
